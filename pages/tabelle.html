@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vergleichstabelle – Zahlensystem-Rechner</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<nav><div class="nav-inner">
+  <a href="../index.html" class="nav-brand">ZAHLENSYSTEM</a>
+  <button id="nav-toggle" class="nav-toggle" aria-label="Menü"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="2" y1="6" x2="20" y2="6"/><line x1="2" y1="11" x2="20" y2="11"/><line x1="2" y1="16" x2="20" y2="16"/></svg></button>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="../index.html">Start</a></li><li><a href="konverter.html">Konverter</a></li><li><a href="rechner.html">Rechner</a></li><li><a href="ieee754.html">IEEE 754</a></li><li><a href="ascii.html">ASCII / Unicode</a></li><li><a href="tabelle.html">Tabelle</a></li>
+  </ul>
+</div></nav>
+<div class="term-header">
+  <div class="term-prompt">[user@github-pages ~]$ <span>./tabelle --range 0-255</span></div>
+  <div class="term-title"><em>VERGLEICHS</em>TABELLE<span class="cursor"> </span></div>
+  <div class="term-sub">// 0–255 in dezimal · binär · oktal · hex · ascii</div>
+</div>
+<main>
+  <div class="card">
+    <h2>Filter</h2>
+    <div class="form-grid">
+      <div class="field"><label>Von</label><input type="number" id="f-from" min="0" max="255" value="0" oninput="render()"></div>
+      <div class="field"><label>Bis</label><input type="number" id="f-to" min="0" max="255" value="127" oninput="render()"></div>
+      <div class="field"><label>Suchen (Dez/Hex/Bin)</label><input type="text" id="f-search" placeholder="z.B. 65 oder 0x41" oninput="render()" spellcheck="false"></div>
+    </div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <table id="main-table">
+      <thead><tr>
+        <th>Dez</th><th>Binär</th><th>Oktal</th><th>Hex</th><th>ASCII</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</main>
+<footer><p>ZahlensystemRechner &copy; 2025 – <a href="../index.html">Alle Tools</a></p></footer>
+<script src="../js/nav.js"></script>
+<script>
+const ASCII_NAMES = {
+  0:'NUL',1:'SOH',2:'STX',3:'ETX',4:'EOT',5:'ENQ',6:'ACK',7:'BEL',
+  8:'BS',9:'HT',10:'LF',11:'VT',12:'FF',13:'CR',14:'SO',15:'SI',
+  16:'DLE',17:'DC1',18:'DC2',19:'DC3',20:'DC4',21:'NAK',22:'SYN',23:'ETB',
+  24:'CAN',25:'EM',26:'SUB',27:'ESC',28:'FS',29:'GS',30:'RS',31:'US',
+  32:'SP',127:'DEL'
+};
+
+function render() {
+  const from   = parseInt(document.getElementById('f-from').value)  || 0;
+  const to     = Math.min(parseInt(document.getElementById('f-to').value)||127, 255);
+  const search = document.getElementById('f-search').value.trim().toUpperCase();
+  const tbody  = document.getElementById('tbody');
+  const rows   = [];
+
+  for (let i = Math.min(from, to); i <= Math.max(from, to); i++) {
+    const dec = String(i);
+    const bin = i.toString(2).padStart(8,'0');
+    const oct = i.toString(8).padStart(3,'0');
+    const hex = i.toString(16).toUpperCase().padStart(2,'0');
+    const asc = i in ASCII_NAMES ? `<span style="color:var(--muted)">${ASCII_NAMES[i]}</span>` : (i >= 32 && i < 127 ? `<span style="color:var(--warn)">${String.fromCharCode(i)}</span>` : `<span style="color:var(--muted)">•</span>`);
+
+    if (search) {
+      const s = search.replace(/^0X/,'').replace(/^0B/,'');
+      if (!dec.includes(s) && !bin.includes(s) && !hex.includes(s) && !oct.includes(s)) continue;
+    }
+    rows.push(`<tr><td>${dec}</td><td class="val" style="font-size:.78rem">${bin}</td><td class="val">${oct}</td><td class="val">${hex}</td><td>${asc}</td></tr>`);
+  }
+  tbody.innerHTML = rows.length ? rows.join('') : `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:2rem">Keine Treffer</td></tr>`;
+}
+
+render();
+</script>
+</body></html>

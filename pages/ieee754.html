@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IEEE 754 – Zahlensystem-Rechner</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.ieee-row { display:flex; gap:2px; margin:1rem 0; flex-wrap:wrap; }
+.ieee-bit {
+  width:26px; height:34px; display:flex; align-items:center; justify-content:center;
+  font-family:var(--mono); font-size:.85rem; font-weight:700; border-radius:4px;
+  cursor:default; border:1px solid transparent;
+}
+.ieee-bit.sign     { background:rgba(255,68,68,.15); color:#ff4444; border-color:rgba(255,68,68,.3); }
+.ieee-bit.exponent { background:rgba(255,215,0,.1);  color:#ffd700; border-color:rgba(255,215,0,.25); }
+.ieee-bit.mantissa { background:rgba(57,255,20,.08); color:var(--green); border-color:var(--border); }
+.ieee-bit.one { filter: brightness(1.4); }
+.ieee-legend {
+  display:flex; gap:1.5rem; flex-wrap:wrap;
+  font-size:.76rem; margin-bottom:.75rem;
+}
+.ieee-legend span { display:flex; align-items:center; gap:.4rem; }
+.dot { width:10px; height:10px; border-radius:2px; }
+.field-label {
+  font-size:.72rem; color:var(--muted); letter-spacing:.08em;
+  text-transform:uppercase; margin-top:.5rem;
+}
+</style>
+</head>
+<body>
+<nav><div class="nav-inner">
+  <a href="../index.html" class="nav-brand">ZAHLENSYSTEM</a>
+  <button id="nav-toggle" class="nav-toggle" aria-label="Menü"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="2" y1="6" x2="20" y2="6"/><line x1="2" y1="11" x2="20" y2="11"/><line x1="2" y1="16" x2="20" y2="16"/></svg></button>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="../index.html">Start</a></li><li><a href="konverter.html">Konverter</a></li><li><a href="rechner.html">Rechner</a></li><li><a href="ieee754.html">IEEE 754</a></li><li><a href="ascii.html">ASCII / Unicode</a></li><li><a href="tabelle.html">Tabelle</a></li>
+  </ul>
+</div></nav>
+<div class="term-header">
+  <div class="term-prompt">[user@github-pages ~]$ <span>./ieee754</span></div>
+  <div class="term-title"><em>IEEE</em> 754<span class="cursor"> </span></div>
+  <div class="term-sub">// 32-bit single · 64-bit double · gleitkomma visualisierung</div>
+</div>
+<main>
+  <div class="card">
+    <h2>Eingabe</h2>
+    <div class="form-grid">
+      <div class="field">
+        <label>Dezimalzahl</label>
+        <input type="number" id="dec-in" placeholder="z.B. 3.14 oder -273.15" step="any" oninput="analyze()">
+      </div>
+      <div class="field">
+        <label>Format</label>
+        <select id="fmt" onchange="analyze()">
+          <option value="32">32-bit Single Precision</option>
+          <option value="64">64-bit Double Precision</option>
+        </select>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:1.25rem">
+      <label>Oder Hex-Darstellung eingeben</label>
+      <input type="text" id="hex-in" placeholder="z.B. 40490FDB (für π als float32)" oninput="fromHex()" spellcheck="false">
+    </div>
+    <button class="btn" onclick="analyze()">Analysieren</button>
+
+    <div class="output" id="output">
+      <div class="output-header">// bit-layout</div>
+      <div class="output-body">
+        <div class="ieee-legend">
+          <span><span class="dot" style="background:#ff4444"></span>Vorzeichen (1 Bit)</span>
+          <span><span class="dot" style="background:#ffd700"></span>Exponent</span>
+          <span><span class="dot" style="background:var(--green)"></span>Mantisse</span>
+        </div>
+        <div class="ieee-row" id="bit-row"></div>
+
+        <div class="field-label" style="margin-top:1.25rem">Zerlegung</div>
+        <div id="decomp" style="margin-top:.5rem;display:grid;gap:.5rem"></div>
+
+        <div class="field-label" style="margin-top:1.25rem">Werte</div>
+        <div id="values" style="margin-top:.5rem"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Schnell-Referenz</h2>
+    <table>
+      <thead><tr><th>Wert</th><th>Hex (32-bit)</th><th>Binär (Vorzeichen|Exp|Mantisse)</th></tr></thead>
+      <tbody>
+        <tr><td>0.0</td><td class="val">00000000</td><td class="val" style="font-size:.75rem">0|00000000|00000000000000000000000</td></tr>
+        <tr><td>1.0</td><td class="val">3F800000</td><td class="val" style="font-size:.75rem">0|01111111|00000000000000000000000</td></tr>
+        <tr><td>-1.0</td><td class="val">BF800000</td><td class="val" style="font-size:.75rem">1|01111111|00000000000000000000000</td></tr>
+        <tr><td>π</td><td class="val">40490FDB</td><td class="val" style="font-size:.75rem">0|10000000|10010000111111011011</td></tr>
+        <tr><td>∞</td><td class="val">7F800000</td><td class="val" style="font-size:.75rem">0|11111111|00000000000000000000000</td></tr>
+        <tr><td>NaN</td><td class="val">7FC00000</td><td class="val" style="font-size:.75rem">0|11111111|10000000000000000000000</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+<footer><p>ZahlensystemRechner &copy; 2025 – <a href="../index.html">Alle Tools</a></p></footer>
+<script src="../js/nav.js"></script>
+<script>
+function analyze() {
+  const val = parseFloat(document.getElementById('dec-in').value);
+  if (isNaN(val)) return;
+  const fmt = parseInt(document.getElementById('fmt').value);
+  document.getElementById('hex-in').value = '';
+  process(val, fmt);
+}
+
+function fromHex() {
+  const hex = document.getElementById('hex-in').value.trim().replace(/^0x/i,'');
+  const fmt = parseInt(document.getElementById('fmt').value);
+  if (!hex) return;
+  try {
+    let val;
+    if (fmt === 32) {
+      const buf = new ArrayBuffer(4);
+      new DataView(buf).setUint32(0, parseInt(hex, 16));
+      val = new DataView(buf).getFloat32(0);
+    } else {
+      const hi = parseInt(hex.slice(0,8), 16);
+      const lo = parseInt(hex.slice(8,16).padEnd(8,'0'), 16);
+      const buf = new ArrayBuffer(8);
+      const dv = new DataView(buf);
+      dv.setUint32(0, hi); dv.setUint32(4, lo);
+      val = dv.getFloat64(0);
+    }
+    document.getElementById('dec-in').value = val;
+    process(val, fmt);
+  } catch(e) {}
+}
+
+function process(val, fmt) {
+  let bits, hexStr, expBits, manBits, bias;
+  if (fmt === 32) {
+    const buf = new ArrayBuffer(4);
+    new DataView(buf).setFloat32(0, val);
+    const u = new DataView(buf).getUint32(0);
+    bits = u.toString(2).padStart(32, '0');
+    hexStr = u.toString(16).toUpperCase().padStart(8,'0');
+    expBits = 8; manBits = 23; bias = 127;
+  } else {
+    const buf = new ArrayBuffer(8);
+    new DataView(buf).setFloat64(0, val);
+    const dv = new DataView(buf);
+    const hi = dv.getUint32(0), lo = dv.getUint32(4);
+    bits = hi.toString(2).padStart(32,'0') + lo.toString(2).padStart(32,'0');
+    hexStr = hi.toString(16).toUpperCase().padStart(8,'0') + lo.toString(16).toUpperCase().padStart(8,'0');
+    expBits = 11; manBits = 52; bias = 1023;
+  }
+
+  const sign = bits[0];
+  const exp  = bits.slice(1, 1 + expBits);
+  const man  = bits.slice(1 + expBits);
+  const expVal = parseInt(exp, 2);
+  const expActual = expVal - bias;
+
+  // Render bits
+  const row = document.getElementById('bit-row');
+  row.innerHTML = bits.split('').map((b, i) => {
+    let cls = 'ieee-bit ';
+    if (i === 0) cls += 'sign';
+    else if (i < 1 + expBits) cls += 'exponent';
+    else cls += 'mantissa';
+    if (b === '1') cls += ' one';
+    return `<span class="${cls}" title="Bit ${bits.length-1-i}">${b}</span>`;
+  }).join('');
+
+  // Decomp
+  let specLabel = '';
+  if (expVal === (1 << expBits) - 1) specLabel = parseInt(man, 2) === 0 ? ' → ∞ (Infinity)' : ' → NaN';
+  else if (expVal === 0) specLabel = ' → subnormal / denormiert';
+
+  document.getElementById('decomp').innerHTML = `
+    <div class="out-row"><span class="out-base">Vorzeichen</span><span class="out-val">${sign} → ${sign==='0'?'positiv (+)':'negativ (-)'}</span></div>
+    <div class="out-row"><span class="out-base">Exponent (${expBits} Bit)</span><span class="out-val">${exp} = ${expVal}${specLabel} → e = ${expActual}</span></div>
+    <div class="out-row"><span class="out-base">Mantisse (${manBits} Bit)</span><span class="out-val" style="font-size:.82rem;word-break:break-all">${man}</span></div>
+  `;
+
+  document.getElementById('values').innerHTML = `
+    <div class="out-row"><span class="out-base">Dezimal</span><span class="out-val highlight">${val}</span><button class="copy-btn" onclick="navigator.clipboard.writeText('${val}')">Kopieren</button></div>
+    <div class="out-row"><span class="out-base">Hex (${fmt}-bit)</span><span class="out-val">0x${hexStr}</span><button class="copy-btn" onclick="navigator.clipboard.writeText('${hexStr}')">Kopieren</button></div>
+    <div class="out-row"><span class="out-base">Binär</span><span class="out-val" style="font-size:.75rem;word-break:break-all">${bits}</span></div>
+    <div class="out-row"><span class="out-base">Formel</span><span class="out-val" style="font-size:.82rem">(−1)^${sign} × 1.${man.slice(0,6)}… × 2^${expActual}</span></div>
+  `;
+  document.getElementById('output').classList.add('show');
+}
+</script>
+</body></html>

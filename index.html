@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zahlensystem-Rechner</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav><div class="nav-inner">
+  <a href="index.html" class="nav-brand">ZAHLENSYSTEM</a>
+  <button id="nav-toggle" class="nav-toggle" aria-label="Menü"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="2" y1="6" x2="20" y2="6"/><line x1="2" y1="11" x2="20" y2="11"/><line x1="2" y1="16" x2="20" y2="16"/></svg></button>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="index.html">Start</a></li>
+    <li><a href="pages/konverter.html">Konverter</a></li>
+    <li><a href="pages/rechner.html">Rechner</a></li>
+    <li><a href="pages/ieee754.html">IEEE 754</a></li>
+    <li><a href="pages/ascii.html">ASCII / Unicode</a></li>
+    <li><a href="pages/tabelle.html">Tabelle</a></li>
+  </ul>
+</div></nav>
+<div class="term-header">
+  <div class="term-prompt">[user@github-pages ~]$ <span>./zahlensystem-rechner</span></div>
+  <div class="term-title"><em>ZAHLEN</em>SYSTEM<span class="cursor"> </span></div>
+  <div class="term-sub">// binär · oktal · dezimal · hexadezimal · beliebige Basis · IEEE 754 · ASCII</div>
+</div>
+<main>
+  <div class="app-grid">
+    <a href="pages/konverter.html" class="app-card">
+      <div class="app-name">Basis-Konverter</div>
+      <div class="app-desc">Zahl zwischen beliebigen Basen umrechnen – 2 bis 36. Mit Bit-Visualisierung.</div>
+    </a>
+    <a href="pages/rechner.html" class="app-card">
+      <div class="app-name">Basis-Rechner</div>
+      <div class="app-desc">Addition, Subtraktion, Multiplikation, Division direkt in Binär/Hex/Oktal.</div>
+    </a>
+    <a href="pages/ieee754.html" class="app-card">
+      <div class="app-name">IEEE 754 Float</div>
+      <div class="app-desc">32-bit und 64-bit Gleitkomma zerlegen – Sign, Exponent, Mantisse visualisiert.</div>
+    </a>
+    <a href="pages/ascii.html" class="app-card">
+      <div class="app-name">ASCII / Unicode</div>
+      <div class="app-desc">Zeichen ↔ Dezimal ↔ Hex ↔ Binär ↔ HTML-Entity. Auch UTF-8 Bytes.</div>
+    </a>
+    <a href="pages/tabelle.html" class="app-card">
+      <div class="app-name">Vergleichstabelle</div>
+      <div class="app-desc">Alle Werte 0–255 in Dezimal, Binär, Oktal, Hex auf einen Blick.</div>
+    </a>
+  </div>
+</main>
+<footer><p>ZahlensystemRechner &copy; 2025 – <a href="https://github.com/Michdo93/zahlensystem-rechner">GitHub</a></p></footer>
+<script src="js/nav.js"></script>
+</body></html>

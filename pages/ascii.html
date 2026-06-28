@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASCII / Unicode – Zahlensystem-Rechner</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<nav><div class="nav-inner">
+  <a href="../index.html" class="nav-brand">ZAHLENSYSTEM</a>
+  <button id="nav-toggle" class="nav-toggle" aria-label="Menü"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="2" y1="6" x2="20" y2="6"/><line x1="2" y1="11" x2="20" y2="11"/><line x1="2" y1="16" x2="20" y2="16"/></svg></button>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="../index.html">Start</a></li><li><a href="konverter.html">Konverter</a></li><li><a href="rechner.html">Rechner</a></li><li><a href="ieee754.html">IEEE 754</a></li><li><a href="ascii.html">ASCII / Unicode</a></li><li><a href="tabelle.html">Tabelle</a></li>
+  </ul>
+</div></nav>
+<div class="term-header">
+  <div class="term-prompt">[user@github-pages ~]$ <span>./ascii</span></div>
+  <div class="term-title"><em>ASCII</em> / UNICODE<span class="cursor"> </span></div>
+  <div class="term-sub">// zeichen ↔ dezimal ↔ hex ↔ binär ↔ html-entity ↔ utf-8</div>
+</div>
+<main>
+  <div class="card">
+    <h2>Zeichen analysieren</h2>
+    <div class="form-grid">
+      <div class="field">
+        <label>Zeichen eingeben</label>
+        <input type="text" id="char-in" maxlength="2" placeholder="A" oninput="fromChar()" style="font-size:2rem;text-align:center;padding:.5rem">
+      </div>
+      <div class="field">
+        <label>Oder Unicode-Codepoint (dez.)</label>
+        <input type="number" id="code-in" min="0" max="1114111" placeholder="65" oninput="fromCode()">
+      </div>
+      <div class="field">
+        <label>Oder Hex-Codepoint</label>
+        <input type="text" id="hex-code-in" placeholder="U+0041" oninput="fromHexCode()" spellcheck="false">
+      </div>
+    </div>
+
+    <div class="output" id="char-out">
+      <div class="output-header">// zeichenanalyse</div>
+      <div class="output-body" id="char-body"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Text → Codes (mehrzeilig)</h2>
+    <div class="field" style="margin-bottom:1rem">
+      <label>Text eingeben</label>
+      <textarea id="text-in" rows="3" placeholder="Hallo Welt"
+        style="width:100%;background:var(--surface2);border:1px solid rgba(57,255,20,.15);border-radius:6px;color:var(--white);font-family:var(--mono);font-size:.9rem;padding:.6rem .85rem;resize:vertical"
+        oninput="textToCode()"></textarea>
+    </div>
+    <div class="field" style="margin-bottom:1rem">
+      <label>Ausgabe als</label>
+      <select id="text-fmt" onchange="textToCode()">
+        <option value="dec">Dezimal</option>
+        <option value="hex">Hexadezimal</option>
+        <option value="bin">Binär</option>
+        <option value="html">HTML-Entities</option>
+      </select>
+    </div>
+    <div class="output show" id="text-out">
+      <div class="output-header">// ausgabe</div>
+      <div class="output-body">
+        <div id="text-result" style="font-size:.82rem;word-break:break-all;line-height:2;color:var(--green)">–</div>
+      </div>
+    </div>
+  </div>
+</main>
+<footer><p>ZahlensystemRechner &copy; 2025 – <a href="../index.html">Alle Tools</a></p></footer>
+<script src="../js/nav.js"></script>
+<script>
+function showChar(cp) {
+  const ch = String.fromCodePoint(cp);
+  const utf8 = encodeURIComponent(ch).replace(/%/g,'').match(/../g)||[];
+  const utf8Hex = utf8.map(b=>`0x${b}`).join(' ');
+  const html_ent = cp < 128 ? `&amp;#${cp};` : `&amp;#${cp};  /  &amp;#x${cp.toString(16).toUpperCase()};`;
+
+  document.getElementById('char-body').innerHTML = `
+    <div class="out-row"><span class="out-base">Zeichen</span><span class="out-val highlight" style="font-size:2rem">${ch}</span></div>
+    <div class="out-row"><span class="out-base">Unicode</span><span class="out-val">U+${cp.toString(16).toUpperCase().padStart(4,'0')}</span></div>
+    <div class="out-row"><span class="out-base">Dezimal</span><span class="out-val">${cp}</span><button class="copy-btn" onclick="navigator.clipboard.writeText('${cp}')">Kopieren</button></div>
+    <div class="out-row"><span class="out-base">Hexadezimal</span><span class="out-val">0x${cp.toString(16).toUpperCase()}</span></div>
+    <div class="out-row"><span class="out-base">Binär</span><span class="out-val" style="font-size:.82rem">${cp.toString(2).padStart(8,'0')}</span></div>
+    <div class="out-row"><span class="out-base">HTML-Entity</span><span class="out-val">${html_ent}</span></div>
+    <div class="out-row"><span class="out-base">UTF-8 Bytes</span><span class="out-val">${utf8Hex}</span></div>
+    <div class="out-row"><span class="out-base">JS Escape</span><span class="out-val">\\u${cp.toString(16).toUpperCase().padStart(4,'0')}</span></div>
+  `;
+  document.getElementById('char-out').classList.add('show');
+}
+
+function fromChar() {
+  const v = document.getElementById('char-in').value;
+  if (!v) return;
+  const cp = v.codePointAt(0);
+  document.getElementById('code-in').value = cp;
+  document.getElementById('hex-code-in').value = 'U+' + cp.toString(16).toUpperCase().padStart(4,'0');
+  showChar(cp);
+}
+function fromCode() {
+  const cp = parseInt(document.getElementById('code-in').value);
+  if (isNaN(cp)||cp<0||cp>1114111) return;
+  document.getElementById('char-in').value = String.fromCodePoint(cp);
+  document.getElementById('hex-code-in').value = 'U+' + cp.toString(16).toUpperCase().padStart(4,'0');
+  showChar(cp);
+}
+function fromHexCode() {
+  const raw = document.getElementById('hex-code-in').value.trim().replace(/^U\+/i,'');
+  const cp = parseInt(raw, 16);
+  if (isNaN(cp)||cp<0||cp>1114111) return;
+  document.getElementById('char-in').value = String.fromCodePoint(cp);
+  document.getElementById('code-in').value = cp;
+  showChar(cp);
+}
+
+function textToCode() {
+  const text = document.getElementById('text-in').value;
+  const fmt  = document.getElementById('text-fmt').value;
+  if (!text) { document.getElementById('text-result').textContent='–'; return; }
+  const codes = [...text].map(c => {
+    const cp = c.codePointAt(0);
+    if (fmt==='dec')  return cp;
+    if (fmt==='hex')  return '0x'+cp.toString(16).toUpperCase();
+    if (fmt==='bin')  return cp.toString(2).padStart(8,'0');
+    if (fmt==='html') return `&#${cp};`;
+  });
+  document.getElementById('text-result').textContent = codes.join('  ');
+}
+</script>
+</body></html>
